@@ -1,0 +1,68 @@
+name: Security Review
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'wp-content/**/*.php'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'wp-content/**/*.php'
+
+jobs:
+  security-check:
+    name: WordPress Security Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer
+
+      - name: Install WPCS
+        run: |
+          composer global config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --dev \
+            squizlabs/php_codesniffer:"^3.0" \
+            wp-coding-standards/wpcs:"^3.0" \
+            phpcompatibility/phpcompatibility-wp:"*" \
+            dealerdirect/phpcodesniffer-composer-installer:"^1.0"
+
+      - name: Find changed PHP files
+        id: changed
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            FILES=$(git diff --name-only --diff-filter=ACM ${{ github.event.pull_request.base.sha }} ${{ github.sha }} | grep '\.php$' || true)
+          else
+            FILES=$(git diff --name-only --diff-filter=ACM HEAD~1 HEAD | grep '\.php$' || true)
+          fi
+          echo "files<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$FILES" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+
+      - name: Run security check
+        if: steps.changed.outputs.files != ''
+        run: |
+          chmod +x scripts/security-check.sh
+          bash scripts/security-check.sh ${{ steps.changed.outputs.files }}
+
+      - name: Run phpcs security sniffs
+        if: steps.changed.outputs.files != ''
+        run: |
+          echo "${{ steps.changed.outputs.files }}" | while IFS= read -r FILE; do
+            if [ -n "$FILE" ] && [ -f "$FILE" ]; then
+              echo "Checking: $FILE"
+              $(composer global config bin-dir --absolute)/phpcs \
+                --standard=phpcs.xml \
+                --severity=1 \
+                "$FILE" || true
+            fi
+          done

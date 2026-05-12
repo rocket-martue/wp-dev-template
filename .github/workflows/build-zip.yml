@@ -1,0 +1,74 @@
+# テーマ/プラグイン ZIPファイルビルド
+# リリース時に配布用ZIPファイルを作成する
+#
+# 使い方:
+#   1. env.SLUG をテーマ/プラグインのスラッグに変更
+#   2. env.SOURCE_DIR をソースディレクトリのパスに変更
+#   3. テーマの場合はそのまま、プラグインの場合も同じ手順でOK
+
+name: Build Distribution Zip
+
+env:
+  # TODO: テーマ/プラグインのスラッグに変更してください
+  SLUG: my-theme
+  # TODO: ソースディレクトリのパスに変更してください
+  SOURCE_DIR: wp-content/themes/my-theme
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number (例: 1.0.0)'
+        required: false
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build Zip
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Get version
+        id: get_version
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            echo "version=${{ github.event.release.tag_name }}" >> $GITHUB_OUTPUT
+          elif [ -n "${{ github.event.inputs.version }}" ]; then
+            echo "version=${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
+          else
+            echo "version=dev" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create distribution directory
+        run: |
+          mkdir -p build/${{ env.SLUG }}
+          rsync -av \
+            --exclude='.gitkeep' \
+            --exclude='node_modules' \
+            --exclude='.git' \
+            ${{ env.SOURCE_DIR }}/ build/${{ env.SLUG }}/
+
+      - name: Create ZIP file
+        run: |
+          cd build
+          zip -r ${{ env.SLUG }}-${{ steps.get_version.outputs.version }}.zip ${{ env.SLUG }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ env.SLUG }}-${{ steps.get_version.outputs.version }}
+          path: build/${{ env.SLUG }}-${{ steps.get_version.outputs.version }}.zip
+
+      - name: Upload to release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/${{ env.SLUG }}-${{ steps.get_version.outputs.version }}.zip

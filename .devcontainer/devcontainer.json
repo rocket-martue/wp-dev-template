@@ -1,0 +1,55 @@
+{
+	"name": "WordPress Dev + Claude Code",
+	"dockerComposeFile": "../docker-compose.yml",
+	"service": "devcontainer",
+	"workspaceFolder": "/workspace",
+	// VSCode 拡張機能
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				// PHP
+				"bmewburn.vscode-intelephense-client",
+				"shevaua.phpcs",
+				"neilbrayfield.php-docblocker",
+				// Git
+				"eamodio.gitlens",
+				// Docker
+				"ms-azuretools.vscode-docker",
+				// WordPress
+				"wordpresstoolbox.wordpress-toolbox",
+				// EditorConfig
+				"editorconfig.editorconfig",
+				// Misc
+				"esbenp.prettier-vscode",
+				"dbaeumer.vscode-eslint"
+			],
+			"settings": {
+				// PHP
+				"php.validate.enable": true,
+				"php.validate.executablePath": "/usr/bin/php8.3",
+				"intelephense.environment.phpVersion": "8.3.0",
+				// phpcs
+				"phpcs.enable": true,
+				"phpcs.standard": "./phpcs.xml",
+				"phpcs.executablePath": "/home/vscode/.composer/vendor/bin/phpcs",
+				// Editor
+				"editor.formatOnSave": false,
+				"editor.rulers": [
+					120
+				],
+				"files.eol": "\n",
+				"files.trimTrailingWhitespace": true,
+				"files.insertFinalNewline": true,
+				// Terminal
+				"terminal.integrated.defaultProfile.linux": "bash"
+			}
+		}
+	},
+	// コンテナ作成後の初期化
+	"postCreateCommand": "bash -c 'echo \"✅ Dev container ready. Run: claude\" && wp --info 2>/dev/null || true'",
+	// ホストの認証情報はマウントしない（安全のため）
+	// 必要な場合のみ個別に追加すること
+	"mounts": [],
+	// コンテナ内のユーザー
+	"remoteUser": "vscode"
+}

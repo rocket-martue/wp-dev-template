@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<ruleset name="WordPress Custom Standard">
+	<description>WordPress Coding Standards for theme/plugin development.</description>
+
+	<!-- Scan paths -->
+	<file>./wp-content/themes/</file>
+	<file>./wp-content/plugins/</file>
+
+	<!-- Exclude patterns -->
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/build/*</exclude-pattern>
+	<exclude-pattern>*/dist/*</exclude-pattern>
+	<exclude-pattern>*/.git/*</exclude-pattern>
+	<exclude-pattern>*/tests/*</exclude-pattern>
+
+	<!-- Arguments -->
+	<arg name="colors"/>
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+
+	<!-- WordPress Coding Standards -->
+	<rule ref="WordPress">
+		<!-- Exclude rules that conflict with project needs (adjust as needed) -->
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+	</rule>
+
+	<!-- WordPress Extra (recommended best practices) -->
+	<rule ref="WordPress-Extra"/>
+
+	<!-- WordPress Docs (documentation standards) -->
+	<rule ref="WordPress-Docs"/>
+
+	<!-- Text domain -->
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<!-- TODO: Change to your text domain -->
+			<property name="text_domain" type="array">
+				<element value="my-theme"/>
+				<element value="my-plugin"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Minimum WordPress version -->
+	<config name="minimum_wp_version" value="6.4"/>
+
+	<!-- PHP Compatibility -->
+	<rule ref="PHPCompatibilityWP"/>
+	<config name="testVersion" value="8.2-"/>
+</ruleset>

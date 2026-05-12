@@ -1,0 +1,27 @@
+{
+	"name": "project/wp-dev",
+	"description": "WordPress theme/plugin development project",
+	"type": "project",
+	"license": "GPL-2.0-or-later",
+	"require-dev": {
+		"squizlabs/php_codesniffer": "^3.0",
+		"wp-coding-standards/wpcs": "^3.0",
+		"phpcompatibility/phpcompatibility-wp": "*",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	},
+	"scripts": {
+		"phpcs": "phpcs",
+		"phpcbf": "phpcbf",
+		"lint": [
+			"@phpcs"
+		],
+		"fix": [
+			"@phpcbf"
+		]
+	}
+}

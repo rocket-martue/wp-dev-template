@@ -1,0 +1,164 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "disableBypassPermissionsMode": "disable",
+
+    "deny": [
+      "Bash(ssh:*)",
+      "Bash(scp:*)",
+      "Bash(rsync:*)",
+      "Bash(sftp:*)",
+
+      "Bash(sudo:*)",
+      "Bash(su:*)",
+      "Bash(rm -rf /:*)",
+      "Bash(chmod 777:*)",
+      "Bash(chown:*)",
+
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/wp-config.php)",
+      "Read(**/*secret*)",
+      "Read(**/*credential*)",
+      "Read(**/.ssh/**)",
+
+      "Write(**/.env)",
+      "Write(**/.env.*)",
+      "Write(**/wp-config.php)",
+      "Write(**/.claude/settings.json)",
+      "Write(**/SECURITY.md)",
+
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+
+      "Bash(nc:*)",
+      "Bash(ncat:*)",
+      "Bash(netcat:*)",
+      "Bash(telnet:*)",
+      "Bash(socat:*)",
+
+      "Bash(dig:*)",
+      "Bash(nslookup:*)",
+      "Bash(host:*)",
+
+      "Bash(git remote add:*)",
+      "Bash(git remote set-url:*)",
+
+      "WebFetch(*)",
+
+      "Bash(docker rm:*)",
+      "Bash(docker rmi:*)",
+      "Bash(docker system prune:*)",
+      "Bash(docker compose down:*)"
+    ],
+
+    "ask": [
+      "Bash(wp db:*)",
+      "Bash(mysql:*)",
+
+      "Bash(git push:*)",
+      "Bash(git merge:*)",
+      "Bash(git rebase:*)",
+      "Bash(git reset:*)",
+
+      "Bash(npm install -g:*)",
+      "Bash(composer global:*)",
+      "Bash(composer require:*)",
+
+      "Bash(docker compose up:*)",
+      "Bash(docker compose restart:*)",
+      "Bash(docker exec:*)",
+
+      "Bash(rm -rf:*)",
+      "Bash(rm -r:*)",
+
+      "Write(CLAUDE.md)"
+    ],
+
+    "allow": [
+      "Read",
+
+      "Write(wp-content/themes/**)",
+      "Write(wp-content/plugins/**)",
+      "Write(README.md)",
+      "Write(phpcs.xml)",
+      "Write(.editorconfig)",
+
+      "Bash(phpcs:*)",
+      "Bash(phpcbf:*)",
+      "Bash(npm run:*)",
+      "Bash(npx:*)",
+      "Bash(composer dump-autoload:*)",
+
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git log:*)",
+      "Bash(git branch:*)",
+      "Bash(git checkout:*)",
+      "Bash(git switch:*)",
+      "Bash(git stash:*)",
+      "Bash(git show:*)",
+
+      "Bash(wp plugin list:*)",
+      "Bash(wp plugin status:*)",
+      "Bash(wp theme list:*)",
+      "Bash(wp theme status:*)",
+      "Bash(wp post list:*)",
+      "Bash(wp option get:*)",
+      "Bash(wp cache flush:*)",
+      "Bash(wp rewrite flush:*)",
+      "Bash(wp cron event list:*)",
+      "Bash(wp --info:*)",
+
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(grep:*)",
+      "Bash(find:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(diff:*)",
+      "Bash(tree:*)",
+      "Bash(php -l:*)",
+      "Bash(php -r:*)"
+    ]
+  },
+
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash /workspace/scripts/hooks/pre-tool-use.sh"
+          }
+        ]
+      }
+    ]
+  },
+
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "denyRead": ["~/"],
+      "allowRead": ["."],
+      "allowWrite": ["./"]
+    },
+    "network": {
+      "allowDomains": [
+        "registry.npmjs.org",
+        "packagist.org",
+        "repo.packagist.org",
+        "api.github.com",
+        "github.com",
+        "objects.githubusercontent.com"
+      ]
+    }
+  },
+
+  "enableAllProjectMcpServers": false,
+  "enabledMcpjsonServers": []
+}
