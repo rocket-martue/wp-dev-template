@@ -55,7 +55,7 @@ jobs:
 
       - name: Run PHPCBF auto-fix
         if: github.event_name == 'pull_request'
-        run: composer run-script phpcbf || true
+        run: vendor/bin/phpcbf || true
 
       - name: Commit fixes
         if: github.event_name == 'pull_request'
@@ -64,4 +64,4 @@ jobs:
           commit_message: 'style: PHPCSによる自動修正'
 
       - name: Run PHPCS
-        run: composer run-script phpcs -- --report=checkstyle | cs2pr
+        run: vendor/bin/phpcs --report=checkstyle | cs2pr
