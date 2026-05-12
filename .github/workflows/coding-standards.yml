@@ -64,4 +64,6 @@ jobs:
           commit_message: 'style: PHPCSによる自動修正'
 
       - name: Run PHPCS
-        run: vendor/bin/phpcs --report=checkstyle | cs2pr
+        run: |
+          vendor/bin/phpcs --report=checkstyle --report-file=phpcs-report.xml || true
+          cs2pr phpcs-report.xml
