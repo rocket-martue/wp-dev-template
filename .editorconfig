@@ -1,5 +1,8 @@
-# EditorConfig - WordPress Coding Standards
-# https://editorconfig.org
+# This file is for unifying the coding style for different editors and IDEs
+# editorconfig.org
+
+# WordPress Coding Standards
+# https://make.wordpress.org/core/handbook/coding-standards/
 
 root = true
 
@@ -9,33 +12,13 @@ end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
 indent_style = tab
-indent_size = 4
 
-# PHP - WordPress uses tabs
-[*.php]
-indent_style = tab
-indent_size = 4
-
-# JavaScript
-[*.{js,jsx,ts,tsx}]
-indent_style = tab
-indent_size = 4
-
-# CSS / SCSS
-[*.{css,scss,sass}]
-indent_style = tab
-indent_size = 4
-
-# JSON / YAML
-[*.{json,yml,yaml}]
+[*.yml]
 indent_style = space
 indent_size = 2
 
-# Markdown
 [*.md]
 trim_trailing_whitespace = false
 
-# Docker / Shell
-[{Dockerfile,*.sh}]
-indent_style = space
-indent_size = 4
+[{*.txt,wp-config-sample.php}]
+end_of_line = crlf
