@@ -184,7 +184,7 @@ PHP のセキュリティ検査は WordPress Coding Standards（`phpcs.xml` の 
 composer phpcs
 ```
 
-機密ファイル（`.env`, `.env.*`, `wp-config.php`）は `.gitignore` でコミット対象から外しています。
+機密ファイル（`.env`, `.env.*`, `wp-config.php`）と秘密鍵（`*.pem`, `*.key`, `*.p12`, `*.pfx`）は `.gitignore` でコミット対象から外しています。ただし `.gitignore` は `git add -f` や、すでに追跡されているファイルを止めません。コミット時に機密ファイルを自動で拒否する検査は無いので、ステージした内容は `git status` で確認してください。
 
 ### 第5層: GitHub Actions CI
 
@@ -317,6 +317,16 @@ docker compose up -d
 phpcs -i
 # 出力に WordPress, WordPress-Core, WordPress-Extra が含まれることを確認
 ```
+
+### コミット時に「scripts/security-check.sh が見つかりません」と表示される
+
+以前のバージョンで `scripts/setup-hooks.sh` を実行したクローンには、pre-commit フックが残っています。このスクリプトは廃止したので、フックを削除してください（コミットは止まりませんが、毎回メッセージが出ます）。
+
+```bash
+rm .git/hooks/pre-commit
+```
+
+セットアップ時に元のフックが `.git/hooks/pre-commit.bak` に退避されている場合は、必要に応じて戻してください。
 
 ### Claude Code の認証エラー
 

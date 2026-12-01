@@ -98,8 +98,8 @@ Docker Compose（WordPress + MySQL + phpMyAdmin + MailHog）によるローカ�
 .
 ├── .claude/              # Claude Code 設定
 ├── .devcontainer/        # Dev Container 設定
-├── .github/workflows/    # GitHub Actions CI（phpcs + security）
-├── scripts/              # セキュリティチェック・Git フック
+├── .github/workflows/    # GitHub Actions CI（WPCS・PHP 構文・ESLint・Stylelint・ZIP ビルド）
+├── scripts/hooks/        # Claude Code PreToolUse フック
 ├── wp-content/
 │   ├── themes/           # 開発対象のテーマ
 │   └── plugins/          # 開発対象のプラグイン
