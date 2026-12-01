@@ -21,7 +21,7 @@
 1. 作業前に既存コードを読む。読んでいないコードを変更しない
 2. 編集対象は `wp-content/themes/**` または `wp-content/plugins/**` に限定
 3. 編集後は phpcs を実行して規約違反を解消
-4. コミット前に [scripts/security-check.sh](scripts/security-check.sh) 相当のチェックを通す（pre-commit フックが自動実行）
+4. コミット前に `composer phpcs` を通す。セキュリティの検査も WPCS に任せている（CI では [coding-standards.yml](.github/workflows/coding-standards.yml) が警告も失敗にする）
 
 ## よく使うコマンド
 
@@ -38,9 +38,6 @@ phpcbf wp-content/plugins/my-plugin/my-plugin.php
 wp plugin list
 wp theme list
 wp cache flush
-
-# セキュリティチェック手動実行
-bash scripts/security-check.sh
 ```
 
 ## コーディング規約（要点のみ。詳細は CLAUDE.md / SECURITY.md）

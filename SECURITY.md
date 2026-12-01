@@ -38,8 +38,8 @@
 │  │  Layer 1: Docker 隔離                        │    │
 │  │  Layer 2: Claude Code パーミッション           │    │
 │  │  Layer 3: CLAUDE.md プロジェクトルール          │    │
-│  │  Layer 4: pre-commit セキュリティチェック       │    │
-│  │  Layer 5: GitHub Actions CI セキュリティ       │    │
+│  │  Layer 4: WPCS によるセキュリティ検査          │    │
+│  │  Layer 5: GitHub Actions CI                    │    │
 │  │  Layer 6: プロンプトインジェクション防御         │    │
 │  │           (PreToolUse フック + 信頼境界ルール)  │    │
 │  └─────────────────────────────────────────────┘    │
@@ -216,27 +216,34 @@ if ( ! current_user_can( 'manage_options' ) ) {
 
 ## 5. 自動セキュリティチェック
 
-### pre-commit フック
+### WPCS による検査
 
-`scripts/security-check.sh` が Git の pre-commit フックとして動作します。
+PHP のセキュリティ検査は WordPress Coding Standards（`phpcs.xml` の `WordPress` 規約と `PHPCompatibilityWP`）に任せています。
 
-チェック内容:
-- 危険な PHP 関数の検出（eval, exec, system 等）
-- `$_GET`, `$_POST`, `$_REQUEST` の直接使用（サニタイズ漏れ）
-- `$wpdb->query()` でのプレースホルダ未使用（SQLインジェクション）
-- 直接 `echo $_` パターン（XSS）
-- `.env`, `wp-config.php` の誤コミット防止
-- PHP 構文エラーチェック
-- WPCS チェック
+```bash
+# Dev Container 内で実行
+composer phpcs
+```
+
+検出される内容:
+- エスケープ漏れ（`WordPress.Security.EscapeOutput`）
+- `$_GET`, `$_POST`, `$_REQUEST` のサニタイズ・検証漏れ（`WordPress.Security.ValidatedSanitizedInput`）
+- nonce 検証漏れ（`WordPress.Security.NonceVerification`）
+- プレースホルダを使わない SQL（`WordPress.DB.PreparedSQL`）
+- 危険な PHP 関数（eval, exec, system, extract, create_function、`preg_replace` の `/e` 修飾子 等）
+
+検出されない内容（レビューで確認すること）:
+- `assert( $変数 )`
+- 機密ファイル・秘密鍵の誤コミット。`.env`, `.env.*`, `wp-config.php`, `*.pem`, `*.key`, `*.p12`, `*.pfx` は `.gitignore` で外していますが、`git add -f` は止まりません。コミット時に自動で拒否する検査はありません
 
 ### GitHub Actions CI
 
-`.github/workflows/security.yml` が PR 時に実行されます。
+PR 作成時・push 時に次のワークフローが実行されます。
 
-チェック内容:
-- 上記の pre-commit チェックと同等
-- phpcs によるコーディング規約チェック
-- PHP 構文チェック
+- `.github/workflows/coding-standards.yml` — WPCS による検査。`cs2pr` により、警告だけでも失敗になります
+- `.github/workflows/php-compatibility.yml` — 複数バージョンの PHP での構文チェック（`php -l`）
+
+pre-commit フック（`scripts/security-check.sh`）と `.github/workflows/security.yml` は廃止しました。
 
 ---
 
@@ -420,7 +427,7 @@ docker compose up -d
 - [ ] PHP バージョンは最新のセキュリティパッチが適用されているか
 - [ ] 使用しているプラグインに既知の脆弱性がないか
 - [ ] `CLAUDE.md` のルールは実態と一致しているか
-- [ ] pre-commit フックが正常に動作しているか
+- [ ] `composer phpcs` が通るか、CI の Coding Standards が有効か
 - [ ] Claude Code は最新版か（`npm update -g @anthropic-ai/claude-code`）
 - [ ] PreToolUse フックのブロックログ（`logs/security-blocks.log`）に不審なパターンがないか
 - [ ] 外部パッケージの追加後に CLAUDE.md や .claude/ が改変されていないか

@@ -35,7 +35,9 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          tools: composer, cs2pr
+          # cs2pr は警告だけでも exit 1 にする（--graceful-warnings を付けない限り）。
+          # セキュリティ検査の合否がこの挙動に乗っているので、版を固定する。
+          tools: composer, cs2pr:1.8.7
           coverage: none
 
       - name: Get Composer cache directory
