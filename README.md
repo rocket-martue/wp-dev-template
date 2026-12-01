@@ -62,15 +62,6 @@ claude
 
 初回は認証が必要です。表示される URL にアクセスして Claude アカウントでログインしてください。
 
-### 6. セキュリティフックをセットアップ
-
-```bash
-# pre-commit フックを登録（初回のみ）
-bash scripts/setup-hooks.sh
-```
-
-これにより、`git commit` 時にセキュリティチェックが自動実行されます。
-
 ## 使い方
 
 ### アクセス先
@@ -176,32 +167,31 @@ Claude Code は Dev Container 内で動作するため、ホストマシンの�
 - 出力のエスケープ・入力のサニタイズを必ず行うこと
 - セキュリティレビューチェックリストに従うこと
 
-### 第4層: pre-commit セキュリティチェック
+### 第4層: WPCS によるセキュリティ検査
 
-Git コミット時に自動で以下をチェックします。
+PHP のセキュリティ検査は WordPress Coding Standards（`phpcs.xml` の `WordPress` 規約と `PHPCompatibilityWP`）に任せています。WPCS は次のような問題をエラーまたは警告として検出します。
 
-- 機密ファイル（.env, wp-config.php, 秘密鍵）の誤コミット防止
-- PHP 構文エラー
-- 危険な PHP 関数（eval, exec, system, extract 等）の検出
-- サニタイズ漏れ（$_GET, $_POST の直接使用）
-- エスケープ漏れ（echo $variable）
-- SQL インジェクション（$wpdb->prepare 未使用）
-- WPCS 違反
+- エスケープ漏れ（`WordPress.Security.EscapeOutput`）
+- サニタイズ・検証漏れ（`WordPress.Security.ValidatedSanitizedInput`）
+- nonce 検証漏れ（`WordPress.Security.NonceVerification`）
+- プレースホルダを使わない SQL（`WordPress.DB.PreparedSQL`）
+- 危険な関数（`eval`, `exec`, `system`, `extract`, `create_function`, `preg_replace` の `/e` 修飾子 等）
+
+ただし `assert( $変数 )` は WPCS では検出されないため、レビュー時に確認してください。
 
 ```bash
-# セットアップ（初回のみ）
-bash scripts/setup-hooks.sh
-
-# 手動実行
-bash scripts/security-check.sh
+# 手動実行（Dev Container 内）
+composer phpcs
 ```
 
-### 第5層: GitHub Actions CI セキュリティ
+機密ファイル（`.env`, `.env.*`, `wp-config.php`）は `.gitignore` でコミット対象から外しています。
+
+### 第5層: GitHub Actions CI
 
 PR 作成時・push 時に以下のワークフローが自動実行されます。
 
-- `.github/workflows/phpcs.yml` — WPCS コーディング規約チェック
-- `.github/workflows/security.yml` — セキュリティ脆弱性チェック
+- `.github/workflows/coding-standards.yml` — WPCS によるコーディング規約・セキュリティ検査（警告も失敗扱い）
+- `.github/workflows/php-compatibility.yml` — 複数バージョンの PHP での構文チェック
 
 ## ディレクトリ構成
 
@@ -215,11 +205,14 @@ PR 作成時・push 時に以下のワークフローが自動実行されます
 │   └── Dockerfile             # 開発コンテナイメージ定義
 ├── .github/
 │   └── workflows/
-│       ├── phpcs.yml          # GitHub Actions CI（コーディング規約）
-│       └── security.yml       # GitHub Actions CI（セキュリティ）
+│       ├── coding-standards.yml   # GitHub Actions CI（WPCS・セキュリティ）
+│       ├── php-compatibility.yml  # GitHub Actions CI（PHP 構文）
+│       ├── javascript-lint.yml    # GitHub Actions CI（ESLint）
+│       ├── stylelint.yml          # GitHub Actions CI（Stylelint）
+│       └── build-zip.yml          # 配布用 ZIP ビルド
 ├── scripts/
-│   ├── security-check.sh      # セキュリティチェックスクリプト
-│   └── setup-hooks.sh         # Git フックセットアップ
+│   └── hooks/
+│       └── pre-tool-use.sh    # Claude Code PreToolUse フック
 ├── wp-content/
 │   ├── themes/                # テーマ開発ディレクトリ
 │   └── plugins/               # プラグイン開発ディレクトリ

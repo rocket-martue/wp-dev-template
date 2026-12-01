@@ -148,14 +148,14 @@ wp db import backup.sql    # ask ルール対象
 ### 自動チェックの実行
 
 ```bash
-# セキュリティチェックを手動実行
-bash scripts/security-check.sh
+# WPCS でコーディング規約・セキュリティをチェック（プロジェクト全体）
+composer phpcs
 
-# phpcs でコーディング規約チェック
+# 対象を絞ってチェック
 phpcs wp-content/plugins/my-plugin/
 ```
 
-pre-commit フックが設定されている場合、`git commit` 時に自動でチェックが実行される。
+セキュリティの自動検査は WPCS に任せている。PR・push 時には `.github/workflows/coding-standards.yml` が実行され、警告も失敗として扱われる。
 
 ## Snow Monkey 固有のルール
 
