@@ -10,9 +10,9 @@ on:
       - main
       - develop
 
-# 同じブランチの古いワークフローをキャンセル
+# 同じ PR の古いワークフローをキャンセル（ブランチ名で分けると、別の fork の同名ブランチを巻き込む）
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 permissions: {}
